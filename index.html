@@ -72,6 +72,12 @@ h1 em{color:var(--gold);font-style:italic}
 .meter{height:14px;border-radius:99px;background:#e9e2cf;margin:14px 0 8px;overflow:hidden}
 .meter i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--berry) 0 10px,#e4566b 10px 20px);border-radius:99px;transition:width 1s}
 .small{font-size:13px;color:#5d6481;text-align:center;margin:0}
+.quick{margin:14px 0 0;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18)}
+.quick .qt{margin:0 0 10px;font-size:14px;color:var(--mist)}.quick .qt b{color:#fff}
+.quick .qrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.quick label{font-weight:800;font-size:14px}
+.quick select{font:800 16px var(--body);padding:10px 12px;border-radius:10px;border:0;background:#fff;color:#1b1f3a}
+.quick button{flex:1;min-width:170px;border:0;border-radius:12px;padding:12px 16px;font:900 16px var(--body);background:var(--gold);color:#2a1d00;cursor:pointer;box-shadow:0 4px 0 #b8892a}
 .buy{display:block;width:100%;margin-top:16px;border:0;border-radius:14px;padding:16px;font:900 19px var(--body);background:var(--green);color:#05240f;cursor:pointer;box-shadow:0 5px 0 #4ea82b}
 .buy:active{transform:translateY(3px);box-shadow:0 2px 0 #4ea82b}
 .buy:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
@@ -405,6 +411,10 @@ h1{text-shadow:0 0 30px rgba(242,193,78,.25)}
     <button class="buy" id="buy" type="button">Buy tickets</button>
     <p class="small" style="margin-top:8px">Online and paper tickets all go into the same draw.</p>
   </div>
+  <div class="quick" id="quickBuy">
+    <p class="qt"><b>Just want tickets?</b> Skip the decoration and go straight to checkout. You will still light up the tree.</p>
+    <div class="qrow"><label for="qbN">How many</label><select id="qbN"></select><button type="button" id="qbGo">Buy 1 ticket, £5</button></div>
+  </div>
   <div class="ticker" id="ticker" hidden aria-label="Latest decorations on the tree" tabindex="0"><span class="track" id="tickTrack"></span></div>
   <div class="finder" role="search">
     <label for="findIn">Find my decoration</label>
@@ -566,11 +576,12 @@ const star=el("g",{class:"star unlit"});
 el("polygon",{points:"200,14 208,36 232,36 213,50 220,73 200,59 180,73 187,50 168,36 192,36",fill:"#f2c14e",stroke:"#fff3c4","stroke-width":1.5},star);
 // light positions
 const pts=[];let s=11;const r=()=>{s=(s*9301+49297)%233280;return s/233280};
-while(pts.length<80){const y=82+r()*300;let half=0;for(const [top,h,bot] of tiers){if(y>=top+10&&y<=bot){half=Math.max(half,h*(y-top)/(bot-top))}}if(half<10)continue;const x=200+(r()*2-1)*half*.86;pts.push([x,y])}
+// Lights stop above the presents so every light that comes on can be seen.
+while(pts.length<80){const y=82+r()*275;let half=0;for(const [top,h,bot] of tiers){if(y>=top+10&&y<=bot){half=Math.max(half,h*(y-top)/(bot-top))}}if(half<10)continue;const x=200+(r()*2-1)*half*.86;pts.push([x,y])}
 pts.sort((a,b)=>b[1]-a[1]);
 const COLS=["#f2c14e","#78D64B","#ff6b81","#8ec5ff","#ffffff","#ffb347"];
 const lights=pts.map(([x,y],i)=>el("circle",{cx:x.toFixed(1),cy:y.toFixed(1),r:2.8,class:"light",fill:"#164a2a",stroke:"#1f5c35","stroke-width":.6}));
-function lightUp(n){lights.forEach((c,i)=>{const on=i<n,col=COLS[i%COLS.length];c.setAttribute("fill",on?col:"#164a2a");c.classList.toggle("on",on);c.style.setProperty("--d",(i%7*.37)+"s");c.style.setProperty("--t",(1.8+i%5*.4)+"s");c.style.filter=on?`drop-shadow(0 0 5px ${col})`:"none"})}
+function lightUp(n){lights.forEach((c,i)=>{const on=i<n,col=COLS[i%COLS.length];c.setAttribute("fill",on?col:"#164a2a");c.setAttribute("r",on?3.6:2.8);c.classList.toggle("on",on);c.style.setProperty("--d",(i%7*.37)+"s");c.style.setProperty("--t",(1.8+i%5*.4)+"s");c.style.filter=on?`drop-shadow(0 0 5px ${col})`:"none"})}
 
 /* ---------- Count ---------- */
 const soldEl=document.getElementById("sold"),fill=document.getElementById("fill");
@@ -643,7 +654,7 @@ function applyMilestones(pct){
  document.getElementById("sleigh").hidden=pct<75;
  document.querySelectorAll(".mile").forEach(m=>{const on=pct>=+m.dataset.at;m.classList.toggle("on",on);m.querySelector(".st").textContent=on?"Unlocked":"Locked"});
 }
-function setNow(){if(typeof showOn!=="undefined"&&showOn)return;const n=Math.round(Math.min(1,SOLD/GOAL)*lights.length);soldEl.textContent=SOLD;fill.style.width=Math.min(100,SOLD/GOAL*100)+"%";lightUp(n);setStar()}
+function setNow(){if(typeof showOn!=="undefined"&&showOn)return;const n=SOLD>0?Math.max(1,Math.round(Math.min(1,SOLD/GOAL)*lights.length)):0;soldEl.textContent=SOLD;fill.style.width=Math.min(100,SOLD/GOAL*100)+"%";lightUp(n);setStar()}
 
 /* ---------- Make it yours ---------- */
 const NEED={"Classic":1,"Premium":5,"MMF special":10};let qty=1,choice="bauble_red";
@@ -888,6 +899,14 @@ async function refresh(){
  for(let i=0;i<60&&!have();i++){await refresh();if(have())break;await new Promise(r=>setTimeout(r,1500))}
  WAITING=false;if(have())w.remove();else w.innerHTML="<span><b>Thank you!</b> Your payment is safe. Your decoration is taking a little longer than usual and will appear on the tree shortly.</span>";}catch(e){WAITING=false}})();
 refresh();setInterval(refresh,30000);
+
+/* ---------- Quick buy: straight to checkout with a plain bauble, no name or wish ---------- */
+(()=>{const sel=document.getElementById("qbN"),go=document.getElementById("qbGo");if(!sel||!go)return;
+ for(let i=1;i<=10;i++){const o=document.createElement("option");o.value=i;o.textContent=i;sel.appendChild(o)}
+ const lab=()=>{const n=+sel.value;go.textContent=`Buy ${n} ticket${n>1?"s":""}, £${n*CONFIG.price}`};sel.onchange=lab;lab();
+ go.onclick=()=>{const url=CONFIG.links[String(sel.value)];if(!url){comingSoon();return}
+  try{localStorage.removeItem("mmfTreeMsg");localStorage.removeItem("mmfTreePhoto")}catch(x){}
+  location.href=url+(url.includes("?")?"&":"?")+"client_reference_id=d_bauble_red"}})();
 </script>
 </body>
 </html>
