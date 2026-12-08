@@ -629,13 +629,20 @@ const dpos=[];let s2=29;const r2=()=>{s2=(s2*9301+49297)%233280;return s2/233280
 const SEEN=new Set();let seenInit=false;
 function drawSupporters(){decoLayer.innerHTML="";dpos.length=0;s2=29;const N=SUPPORTERS.length;
  const f=Math.min(1,Math.sqrt(40/Math.max(40,N))),gap=40*Math.max(.32,f),sc=Math.max(.42,f);
- SUPPORTERS.forEach(([k,name,msg,ph,id,ok],i)=>{const d=DECO[k]||DECO.bauble_red;let p=null,tries=0;
-  while(!p&&tries<3000){tries++;const y=95+r2()*240;let half=0;for(const [top,h,bot] of tiers){if(y>=top+18&&y<=bot-4){half=Math.max(half,h*(y-top)/(bot-top))}}if(half<20)continue;const x=200+(r2()*2-1)*(half-14);if(dpos.every(([a,b])=>Math.hypot(a-x,b-y)>(tries<1500?gap:gap*.5)))p=[x,y]}
-  p=p||[200,300];dpos.push(p);
-  const g=el("g",{class:"deco","data-name":ok?name:"","data-id":id,transform:`translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) scale(${((d.size||1)*sc).toFixed(2)})`,tabindex:"0",role:"button","aria-label":`${d.name} from ${name}. Open their message`},decoLayer);
+ // Bigger decorations are placed first and kept further apart, so a photo bauble never sits under another decoration.
+ // Decorations now reach down into the bottom row of the tree, stopping just above the presents.
+ const sz=k=>(DECO[k]||DECO.bauble_red).size||1,pos=[];
+ SUPPORTERS.map((s,i)=>i).sort((a,b)=>sz(SUPPORTERS[b][0])-sz(SUPPORTERS[a][0])||a-b).forEach(i=>{const k=SUPPORTERS[i][0],me=sz(k),ymax=k==="photo"?328:352;let p=null,tries=0;
+  while(!p&&tries<3000){tries++;const y=95+r2()*(ymax-95);let half=0;for(const [top,h,bot] of tiers){if(y>=top+18&&y<=bot-4){half=Math.max(half,h*(y-top)/(bot-top))}}if(half<20)continue;const x=200+(r2()*2-1)*(half-14*me);const need=tries<1500?1:(tries<2500?.75:.5);
+   if(dpos.every(([a,b,o])=>Math.hypot(a-x,b-y)>gap*need*((o+me)/2)*((o>1.4||me>1.4)?1.15:1)))p=[x,y]}
+  p=p||[200,300];dpos.push([p[0],p[1],me]);pos[i]=p});
+ SUPPORTERS.forEach(([k,name,msg,ph,id,ok],i)=>{const d=DECO[k]||DECO.bauble_red;const p=pos[i];
+  const g=el("g",{class:k==="photo"?"deco ph":"deco","data-name":ok?name:"","data-id":id,transform:`translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) scale(${((d.size||1)*sc).toFixed(2)})`,tabindex:"0",role:"button","aria-label":`${d.name} from ${name}. Open their message`},decoLayer);
   g.innerHTML=`<g class="sway" style="animation-delay:${(i%5)*.4}s">${d.draw(ph)}</g>`;
   const open=()=>openCard(k in DECO?k:"bauble_red",name,msg,ph);g.addEventListener("click",open);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}});
  });
+ // Photo baubles go on top of everything else, so nothing ever covers a photo.
+ decoLayer.querySelectorAll(".deco.ph").forEach(g=>decoLayer.appendChild(g));
  if(MINE_ID)markMine(MINE_ID);runFind();renderTicker();
  decoLayer.querySelectorAll(".deco").forEach(g=>{const id=g.dataset.id;if(SEEN.has(id))return;SEEN.add(id);if(seenInit||id===MINE_ID)dropIn(g)});seenInit=true;
 }
