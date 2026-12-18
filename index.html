@@ -413,12 +413,11 @@ h1{text-shadow:0 0 30px rgba(242,193,78,.25)}
     <div class="meter" aria-hidden="true"><i id="fill" style="width:0"></i></div>
     <p class="small" id="goal"></p>
     <p class="nextms" id="nextMs" aria-live="polite"></p>
-    <button class="buy" id="buy" type="button">Buy tickets</button>
+    <button class="buy" id="buy" type="button" style="background:#e9ecf5;color:#0f1e59;box-shadow:none;cursor:default">Ticket sales are now closed</button>
     <p class="small" style="margin-top:8px">Online and paper tickets all go into the same draw.</p>
   </div>
   <div class="quick" id="quickBuy">
-    <p class="qt"><b>Just want tickets?</b> Skip the decoration and go straight to checkout. You will still light up the tree.</p>
-    <div class="qrow"><label for="qbN">How many</label><select id="qbN"></select><button type="button" id="qbGo">Buy 1 ticket, £5</button></div>
+    <p class="qt"><b>Ticket sales are now closed.</b> Thank you to everyone who bought a ticket. The draw takes place on Friday 18 December. Good luck!</p>
   </div>
   <div class="ticker" id="ticker" hidden aria-label="Latest decorations on the tree" tabindex="0"><span class="track" id="tickTrack"></span></div>
   <div class="finder" role="search">
@@ -497,7 +496,7 @@ const CONFIG={
   price:5,
   repo:"mmfnotionalert-ctrl/mmf-christmas-raffle",
   // Stripe Payment Links, one per number of tickets (paste each link in)
-  links:{"1":"https://buy.stripe.com/fZu00k0mSg20dx77gcfnO0b","2":"https://buy.stripe.com/7sYcN6b1w3fe9gRdEAfnO0c","3":"https://buy.stripe.com/eVq28sd9E176gJjasofnO0d","4":"https://buy.stripe.com/eVq8wQ6LgaHGeBb7gcfnO0e","5":"https://buy.stripe.com/14A28sedIeXWakV2ZWfnO0f","6":"https://buy.stripe.com/9B614oedIeXW0Kl1VSfnO0g","7":"https://buy.stripe.com/fZu7sM9Xs8zydx77gcfnO0h","8":"https://buy.stripe.com/9B69AU1qWdTSeBbgQMfnO0i","9":"https://buy.stripe.com/aFa5kE8To176boZasofnO0j","10":"https://buy.stripe.com/fZu14oc5Ag20fFf8kgfnO0k"}
+  links:{} // ticket sales closed 18 Dec 2026
 };
 /* ================================= */
 let SOLD=0; let GOAL=CONFIG.goal;
@@ -786,12 +785,12 @@ function confetti(){let h="";const c=["#f2c14e","#78D64B","#d23a52","#8ec5ff","#
 function openPrize(i,label,prize,donor){lastF=document.activeElement;const [c,rb]=WR[i%WR.length];
  dlg.innerHTML=`${confetti()}<div class="box3"><svg class="lid" viewBox="0 0 100 40" aria-hidden="true"><rect x="2" y="16" width="96" height="16" rx="4" fill="${c}"/><rect x="44" y="16" width="12" height="16" fill="${rb}"/><path d="M50 16 C36 -4 16 4 30 16 Z M50 16 C64 -4 84 4 70 16 Z" fill="${rb}"/></svg><svg class="base" viewBox="0 0 100 60" aria-hidden="true"><rect x="6" y="0" width="88" height="58" rx="5" fill="${c}"/><rect x="44" y="0" width="12" height="58" fill="${rb}"/></svg></div>
  <div class="reveal"><div class="day">${esc(label)}</div><h3 id="dT">${esc(prize)}</h3><div class="logo">${LOGOS[donor]?`<span class="lg${LOGOS[donor][1]==="d"?" dk":""}"><img src="${LOGOS[donor][0]}" alt="${esc(donor)} logo" referrerpolicy="no-referrer" onload="if(this.naturalWidth){const k=Math.min(200/this.naturalWidth,72/this.naturalHeight);this.style.width=Math.round(this.naturalWidth*k)+'px';this.style.height=Math.round(this.naturalHeight*k)+'px'}else this.closest('.logo').classList.add('nolg')" onerror="this.closest('.logo').classList.add('nolg')"></span>`:""}<span class="ph" aria-hidden="true">${esc(donor.replace(/^The /,"").split(/[\s,]+/).filter(w=>/^[A-Z0-9]/.test(w)).slice(0,2).map(w=>w[0]).join(""))}</span></div><p>${CREDIT[donor]||"Kindly donated by"} <span class="donor">${esc(donor)}</span></p>${NOTES[donor]?`<p class="hint" style="color:#5d6481;margin:8px 0 0;text-align:center">${esc(NOTES[donor])}</p>`:""}
- <div class="row"><button class="go" type="button" id="dBuy">Buy tickets</button><button class="x" type="button" id="dX">Close</button></div></div>`;
+ <div class="row"><button class="go" type="button" id="dBuy" hidden>Buy tickets</button><button class="x" type="button" id="dX">Close</button></div></div>`;
  back.hidden=false;document.getElementById("dX").onclick=closeD;document.getElementById("dBuy").onclick=showBuy;document.getElementById("dX").focus()}
-function comingSoon(){lastF=lastF||document.activeElement;dlg.innerHTML=`<div class="day">Coming soon</div><h3 id="dT">Ticket sales open soon</h3><p>Please check back shortly.</p><div class="row"><button class="x" type="button" id="dX">Close</button></div>`;back.hidden=false;document.getElementById("dX").onclick=closeD;document.getElementById("dX").focus()}
-function showBuy(){if(!back.hidden)back.hidden=true;showTab("make");const sd=document.querySelector(".side");sd.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>document.getElementById("qPlus").focus({preventScroll:true}),400)}
+function comingSoon(){lastF=lastF||document.activeElement;dlg.innerHTML=`<div class="day">Thank you</div><h3 id="dT">Ticket sales are now closed</h3><p>Thank you to everyone who bought a ticket. The draw takes place on Friday 18 December. Good luck!</p><div class="row"><button class="x" type="button" id="dX">Close</button></div>`;back.hidden=false;document.getElementById("dX").onclick=closeD;document.getElementById("dX").focus()}
+function showBuy(){comingSoon();return;if(!back.hidden)back.hidden=true;showTab("make");const sd=document.querySelector(".side");sd.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>document.getElementById("qPlus").focus({preventScroll:true}),400)}
 document.getElementById("buy").onclick=showBuy;
-function openSack(){lastF=document.activeElement;dlg.innerHTML=`${confetti()}<div class="day">Bonus presents</div><h3 id="dT">${BONUS.length} more prizes in Santa's sack</h3><div class="bonusgrid">${BONUS.map(([p,d])=>`<div><b>${esc(d)}</b>${esc(p)}</div>`).join("")}</div><div class="row"><button class="go" type="button" id="dBuy">Buy tickets</button><button class="x" type="button" id="dX">Close</button></div>`;back.hidden=false;document.getElementById("dX").onclick=closeD;document.getElementById("dBuy").onclick=showBuy;document.getElementById("dX").focus()}
+function openSack(){lastF=document.activeElement;dlg.innerHTML=`${confetti()}<div class="day">Bonus presents</div><h3 id="dT">${BONUS.length} more prizes in Santa's sack</h3><div class="bonusgrid">${BONUS.map(([p,d])=>`<div><b>${esc(d)}</b>${esc(p)}</div>`).join("")}</div><div class="row"><button class="go" type="button" id="dBuy" hidden>Buy tickets</button><button class="x" type="button" id="dX">Close</button></div>`;back.hidden=false;document.getElementById("dX").onclick=closeD;document.getElementById("dBuy").onclick=showBuy;document.getElementById("dX").focus()}
 
 function sackSVG(){return `<svg viewBox="0 0 100 110" aria-hidden="true"><path d="M20 40 C8 70 10 104 50 106 C90 104 92 70 80 40 Z" fill="#b3263c"/><path d="M28 40 C34 30 66 30 72 40" fill="#8f1d2f"/><rect x="30" y="34" width="40" height="9" rx="4" fill="#f2c14e"/><rect x="34" y="14" width="16" height="22" rx="2" fill="#1d6b3b"/><rect x="50" y="8" width="18" height="28" rx="2" fill="#0b2a8a"/><rect x="41" y="14" width="3" height="22" fill="#f2c14e"/><rect x="58" y="8" width="3" height="28" fill="#f4f7ff"/><circle cx="50" cy="78" r="15" fill="#f4f7ff" opacity=".9"/><text x="50" y="84" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="15" fill="#b3263c">+${BONUS.length}</text></svg>`}
 
